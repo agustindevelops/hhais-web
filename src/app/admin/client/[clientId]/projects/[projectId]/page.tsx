@@ -114,8 +114,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 Features
               </h3>
               <ul className="mt-2 space-y-1 text-sm text-white">
-                {project.features.map((feature) => (
-                  <li key={feature.id}>{text(feature.name)}</li>
+                {project.features.map((link) => (
+                  <li key={link.feature.id}>{text(link.feature.name)}</li>
                 ))}
               </ul>
             </div>

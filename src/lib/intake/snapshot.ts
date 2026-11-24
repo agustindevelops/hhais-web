@@ -77,15 +77,15 @@ export function toIntakeSnapshot(input: {
       submittedAt: project.submittedAt?.toISOString() ?? null,
     },
     paymentPlans,
-    features: project.features.map((feature) => ({
-      id: feature.id,
-      name: feature.name,
-      descriptionMarkdown: feature.descriptionMarkdown,
-      sortOrder: feature.sortOrder,
-      integrationIds: feature.featureIntegrations.map(
-        (link) => link.integrationId,
+    features: project.features.map((link) => ({
+      id: link.feature.id,
+      name: link.feature.name,
+      descriptionMarkdown: link.feature.descriptionMarkdown,
+      sortOrder: link.sortOrder,
+      integrationIds: link.feature.featureIntegrations.map(
+        (join) => join.integrationId,
       ),
-      attachments: feature.attachments.map(toAttachment),
+      attachments: link.feature.attachments.map(toAttachment),
     })),
     integrations: project.integrations.map((integration) => ({
       id: integration.id,

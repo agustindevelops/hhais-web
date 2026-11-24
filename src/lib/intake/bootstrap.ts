@@ -8,10 +8,14 @@ const projectInclude = {
   features: {
     orderBy: { sortOrder: "asc" as const },
     include: {
-      featureIntegrations: true,
-      attachments: {
-        where: { status: "uploaded" },
-        orderBy: { createdAt: "asc" as const },
+      feature: {
+        include: {
+          featureIntegrations: true,
+          attachments: {
+            where: { status: "uploaded" },
+            orderBy: { createdAt: "asc" as const },
+          },
+        },
       },
     },
   },

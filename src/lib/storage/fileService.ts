@@ -121,9 +121,9 @@ export async function signAttachmentUpload(input: {
   });
 
   if (input.featureId) {
-    const feature = await prisma.feature.findFirst({
-      where: { id: input.featureId, projectId: input.projectId },
-      select: { id: true },
+    const feature = await prisma.projectFeature.findFirst({
+      where: { featureId: input.featureId, projectId: input.projectId },
+      select: { featureId: true },
     });
     if (!feature) {
       throw new FileServiceError("FEATURE_NOT_FOUND", "Feature not found", 404);

@@ -65,7 +65,7 @@ export function loadClientProject(clientId: string, projectId: string) {
       paymentPlan: { select: { name: true, description: true } },
       features: {
         orderBy: { sortOrder: "asc" },
-        select: { id: true, name: true },
+        select: { feature: { select: { id: true, name: true } } },
       },
       integrations: {
         orderBy: { createdAt: "asc" },

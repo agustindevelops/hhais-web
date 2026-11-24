@@ -203,14 +203,34 @@ export async function persistIntake(
         .map((feature) => feature.id)
         .filter((id) => !isTempId(id));
 
-      await tx.feature.deleteMany({
+      const removedLinks = await tx.projectFeature.findMany({
         where: {
           projectId: project.id,
           ...(keptFeatureIds.length > 0
-            ? { id: { notIn: keptFeatureIds } }
+            ? { featureId: { notIn: keptFeatureIds } }
+            : {}),
+        },
+        select: { featureId: true },
+      });
+
+      await tx.projectFeature.deleteMany({
+        where: {
+          projectId: project.id,
+          ...(keptFeatureIds.length > 0
+            ? { featureId: { notIn: keptFeatureIds } }
             : {}),
         },
       });
+
+      if (removedLinks.length > 0) {
+        await tx.feature.deleteMany({
+          where: {
+            id: { in: removedLinks.map((link) => link.featureId) },
+            projects: { none: {} },
+            presentations: { none: {} },
+          },
+        });
+      }
 
       const keptIntegrationIds = payload.integrations
         .map((integration) => integration.id)
@@ -231,25 +251,37 @@ export async function persistIntake(
         if (isTempId(feature.id)) {
           const created = await tx.feature.create({
             data: {
-              projectId: project.id,
               name: feature.name.trim(),
               descriptionMarkdown: feature.descriptionMarkdown,
-              sortOrder: index,
+              projects: {
+                create: { projectId: project.id, sortOrder: index },
+              },
             },
           });
           featureIdMap.set(feature.id, created.id);
         } else {
           const updated = await tx.feature.updateMany({
-            where: { id: feature.id, projectId: project.id },
+            where: {
+              id: feature.id,
+              projects: { some: { projectId: project.id } },
+            },
             data: {
               name: feature.name.trim(),
               descriptionMarkdown: feature.descriptionMarkdown,
-              sortOrder: index,
             },
           });
           if (updated.count === 0) {
             throw new Error("Feature not found for this project.");
           }
+          await tx.projectFeature.update({
+            where: {
+              projectId_featureId: {
+                projectId: project.id,
+                featureId: feature.id,
+              },
+            },
+            data: { sortOrder: index },
+          });
           featureIdMap.set(feature.id, feature.id);
         }
       }

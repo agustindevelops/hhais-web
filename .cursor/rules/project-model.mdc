@@ -1,0 +1,67 @@
+---
+description: How a client project is structured and what it connects to
+globs: prisma/schema.prisma,src/**/*project*,src/**/*contract*,src/lib/intake/**,src/lib/contract/**
+alwaysApply: false
+---
+
+# Client project model
+
+A project is client work. A presentation is one section of that project's portfolio card. Experience cards belong to a user and are separate.
+
+```mermaid
+flowchart TD
+  client["Client: name, email"]
+  token["Access token"]
+  business["Business: name, legal name, domain, website"]
+  contact["Contact: name, email, phone, role"]
+  project["Project: name, description, notes, fee, priorities, submitted at"]
+  plan["Payment plan, optional"]
+  feature["Feature: name, description"]
+  projectFeature["Project feature"]
+  presentation["Project presentation: one card section"]
+  presentationFeature["Project presentation feature"]
+  integration["Integration: name, account status, account email"]
+  link["Feature integration"]
+  attachment["Attachment: file, status"]
+  join["Project contract"]
+  contract["Contract: client signature, HHAIS signature, final PDF, locked at"]
+  blog["Blog"]
+  projectBlog["Project blog"]
+  user["User"]
+  contributor["Project contributor"]
+  statement["Project statement, placeholder"]
+
+  client -->|one| business
+  client -->|many| token
+  business -->|many| contact
+  business -->|many| project
+  project -->|optional| plan
+  project -->|many| projectFeature
+  feature -->|many| projectFeature
+  project -->|many| presentation
+  presentation -->|many| presentationFeature
+  feature -->|many| presentationFeature
+  project -->|many| integration
+  feature -->|many| link
+  integration -->|many| link
+  project -->|many| attachment
+  feature -.->|optional| attachment
+  integration -.->|optional| attachment
+  project -->|many| join
+  contract -->|many| join
+  project -->|many| projectBlog
+  blog -->|many| projectBlog
+  project -->|many| contributor
+  user -->|many| contributor
+  statement
+```
+
+- One client has one business. A business has many contacts and many projects.
+- A feature is shared. A project attaches the features its contract lists. A presentation attaches the features that section showcases, in that section's order.
+- Aniah Social Events is three presentation rows: Customer Website, Administration & API, and Warehouse Mobile App. Bullets on those rows are features.
+- An attachment always belongs to the project. It may also point at one feature or one integration.
+- A contract can attach to more than one project through the project-contract link.
+- A project can attach many blogs and many users. The user link is `ProjectContributor`.
+- `ProjectStatement` is a placeholder with no content fields yet.
+- Account status on an integration is `existing`, `needs_creation`, or `unknown`.
+- Attachment status is `created` or `uploaded`.

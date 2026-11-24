@@ -599,39 +599,69 @@ async function seedAegisIntake() {
   const featureNames = aegisData.features.map((item) => item.name);
 
   for (const item of aegisData.features) {
-    const existingFeature = await prisma.feature.findFirst({
+    const existingLink = await prisma.projectFeature.findFirst({
       where: {
         projectId: project.id,
-        name: item.name,
+        feature: { name: item.name },
       },
+      select: { featureId: true },
     });
 
-    const feature = existingFeature
+    const feature = existingLink
       ? await prisma.feature.update({
-          where: { id: existingFeature.id },
+          where: { id: existingLink.featureId },
           data: {
             descriptionMarkdown: item.descriptionMarkdown,
-            sortOrder: item.sortOrder,
+            projects: {
+              update: {
+                where: {
+                  projectId_featureId: {
+                    projectId: project.id,
+                    featureId: existingLink.featureId,
+                  },
+                },
+                data: { sortOrder: item.sortOrder },
+              },
+            },
           },
         })
       : await prisma.feature.create({
           data: {
-            projectId: project.id,
             name: item.name,
             descriptionMarkdown: item.descriptionMarkdown,
-            sortOrder: item.sortOrder,
+            projects: {
+              create: { projectId: project.id, sortOrder: item.sortOrder },
+            },
           },
         });
 
     featuresByName.set(feature.name, feature.id);
   }
 
-  await prisma.feature.deleteMany({
+  const staleLinks = await prisma.projectFeature.findMany({
     where: {
       projectId: project.id,
-      name: { notIn: featureNames },
+      feature: { name: { notIn: featureNames } },
+    },
+    select: { featureId: true },
+  });
+
+  await prisma.projectFeature.deleteMany({
+    where: {
+      projectId: project.id,
+      featureId: { in: staleLinks.map((link) => link.featureId) },
     },
   });
+
+  if (staleLinks.length > 0) {
+    await prisma.feature.deleteMany({
+      where: {
+        id: { in: staleLinks.map((link) => link.featureId) },
+        projects: { none: {} },
+        presentations: { none: {} },
+      },
+    });
+  }
 
   const integrationNames = aegisData.integrations.map((item) => item.name);
 
