@@ -38,6 +38,9 @@ yarn-error.log*
 # prisma
 /generated
 
+# local database dump, kept out of the repo
+/data-dump/
+
 # vercel
 .vercel
 
