@@ -12,6 +12,7 @@
     "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:migrate:vercel": "vercel env run -e production -- node scripts/migrate-deploy.mjs",
     "prisma:studio": "prisma studio",
+    "prisma:seed": "tsx prisma/seed.ts",
     "db:up": "docker compose up -d db",
     "db:down": "docker compose stop db",
     "docker:up": "docker compose --profile app up --build"

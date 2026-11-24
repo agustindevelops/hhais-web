@@ -10,7 +10,7 @@ type RouteContext = {
   params: Promise<{ username: string }>;
 };
 
-/** Public portfolio for one user. Currently the experience cards. */
+/** Public portfolio for one user: experience cards and project cards. */
 export async function GET(_request: Request, context: RouteContext) {
   const username = portfolioUsername((await context.params).username);
   if (!username) {

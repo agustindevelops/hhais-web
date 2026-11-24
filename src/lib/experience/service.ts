@@ -3,6 +3,7 @@ import "server-only";
 import { type Experience } from "../../../generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
+import { listPortfolioProjects } from "@/lib/portfolio/projects";
 
 const MAX_ROLE_LENGTH = 160;
 const MAX_COMPANY_LENGTH = 200;
@@ -162,14 +163,15 @@ export async function listPortfolioExperience(username: string) {
   return listExperienceCards(user.id);
 }
 
-/** Portfolio sections for one user. More sections join this object later. */
+/** Portfolio sections for one user. */
 export async function getPortfolio(username: string) {
   const experience = await listPortfolioExperience(username);
   if (!experience) {
     return null;
   }
 
-  return { experience };
+  const projects = await listPortfolioProjects(username);
+  return { experience, projects: projects ?? [] };
 }
 
 export async function getOwnedExperience(input: { userId: number; id: string }) {
